@@ -1,23 +1,26 @@
-import { createFileRoute } from "@tanstack/react-router";
-
-// The home route ships no og:image, so serve-time hosting can inject the
-// project's social preview (explicit og:image or latest screenshot).
-export const Route = createFileRoute("/")({
-  component: Index,
+import {createFileRoute,Link} from '@tanstack/react-router';
+import {useSuspenseQuery} from '@tanstack/react-query';
+import {useState,useEffect} from 'react';
+import {ArrowUpLeft,ArrowLeft,Sparkles,ShieldCheck,MapPin,PackageCheck,MoveDown,ChevronLeft} from 'lucide-react';
+import {catalogQueryOptions,heroImage,mockCategories,type ProductViewModel} from '@/features/catalog/mock';
+import {ProductCard} from '@/components/anar/product-card';
+import {ProductPreview} from '@/components/anar/product-preview';
+export const Route=createFileRoute('/')({
+ head:()=>({meta:[{title:'انار | روایت ماندگار طلا'},{name:'description',content:'پیش‌نمایش فارسی فروشگاه زیورآلات انار؛ انتخاب‌هایی ظریف برای لحظه‌های ماندگار.'},{property:'og:title',content:'انار | روایت ماندگار طلا'},{property:'og:description',content:'دنیای گرم و ماندگار زیورآلات انار؛ نسخهٔ نمایشی طراحی.'},{property:'og:type',content:'website'},{name:'twitter:card',content:'summary_large_image'}]}),
+ loader:({context})=>context.queryClient.ensureQueryData(catalogQueryOptions),
+ component:HomePage,
 });
-
-// IMPORTANT: Replace this placeholder. See ./README.md for routing conventions.
-function Index() {
-  return (
-    <div
-      className="flex min-h-screen items-center justify-center"
-      style={{ backgroundColor: "#fcfbf8" }}
-    >
-      <img
-        data-lovable-blank-page-placeholder="REMOVE_THIS"
-        src="https://cdn.gpteng.co/blank-app-v1.svg"
-        alt="Your app will live here!"
-      />
-    </div>
-  );
+function HomePage(){
+ const {data:products}=useSuspenseQuery(catalogQueryOptions);const [category,setCategory]=useState('همه');const [preview,setPreview]=useState<ProductViewModel|null>(null);
+ useEffect(()=>{function handle(e:Event){setCategory((e as CustomEvent<string>).detail)}window.addEventListener('anar-category',handle);return ()=>window.removeEventListener('anar-category',handle)},[]);
+ const filtered=products.filter(p=>category==='همه'||category==='تازه‌های انار'||category==='مجموعه‌های منتخب'||p.category===category||(category==='طلای نو'&&p.goldType==='new')||(category==='طلای کارکرده'&&p.goldType==='used')||(category==='تخفیف‌ها'&&!!p.discount));
+ return <main id="main-content">
+ <section className="hero" aria-labelledby="hero-title"><div className="hero-visual"><div className="arch-outline"/><div className="hero-arch"><img src={heroImage} alt="گردنبند، انگشتر و گوشوارهٔ طلا در نور گرم؛ تصویر اختصاصی نمایشی" fetchPriority="high" width="1152" height="1440"/></div><span className="hero-image-caption">ظرافتی که از شما می‌گوید.</span><span className="hero-star">✳</span></div><div className="hero-copy"><div className="eyebrow hero-eyebrow"><span className="small-line"/>زیبایی، به روایت انار</div><h1 id="hero-title">برای لحظه‌های<br/><span>ماندگارِ شما.</span></h1><p>زیورآلاتی که تنها یک انتخاب نیستند؛<br/>بخشی از داستان شما می‌شوند.</p><a className="button-primary" href="#new-arrivals">کشف مجموعهٔ انار<ArrowUpLeft size={21}/></a><div className="hero-detail"><img src={mockCategories[0]?.image} alt="جزئیات انگشتر طلای موج" width="512" height="512"/><div><span>زیبایی در سادگی</span><small>طلای ظریف، برای هر روز شما</small><a href="#new-arrivals" aria-label="دیدن انتخاب‌های روزمره"><ArrowLeft size={19}/></a></div></div><span className="hero-edition">مجموعهٔ منتخب · روایت اول</span></div><a className="hero-scroll" href="#categories" aria-label="کشف دسته‌های زیورآلات"><MoveDown size={19}/></a></section>
+ <section id="gold-rate" className="gold-rate-bar" aria-label="نرخ طلای نمایشی"><div className="rate-label"><Sparkles size={23}/><span>نرخ طلای ۱۸ عیار<small>هر گرم · تومان</small></span></div><div className="rate-amount">— — —<span>نرخ واقعی متصل نیست</span></div><div className="rate-status"><span className="status-dot"/>دادهٔ نمایشی؛ نه نرخ زندهٔ بازار</div><button className="rate-more" onClick={()=>document.getElementById('rate-explanation')?.scrollIntoView({behavior:'smooth'})}>دربارهٔ نرخ طلا<ArrowLeft size={17}/></button></section>
+ <section id="categories" className="section categories-section"><div className="section-heading"><div><span className="eyebrow">هر انتخاب، یک روایت</span><h2>دنیای زیورآلات انار</h2></div><a className="text-link" href="#new-arrivals">همهٔ زیورآلات<ArrowLeft size={18}/></a></div><div className="category-grid">{mockCategories.map((c,i)=><a key={c.id} href="#new-arrivals" className={`category-tile category-${i}`} onClick={()=>setCategory(c.title)}><div><img src={c.image} alt={c.title} width="512" height="512" loading="lazy"/></div><span>{c.title}<ArrowUpLeft size={21}/></span></a>)}</div></section>
+ <section id="new-arrivals" className="section arrivals-section"><div className="section-heading"><div><span className="eyebrow">تازه‌ترین فصل از داستان ما</span><h2>تازه‌های انار</h2></div><Link className="text-link" to="/design-system">بررسی طرح‌های کارت<ArrowLeft size={18}/></Link></div><div className="product-tabs" role="group" aria-label="انتخاب دستهٔ محصولات">{['همه',...mockCategories.map(c=>c.title)].map(c=><button key={c} className={category===c?'active':''} aria-pressed={category===c} onClick={()=>setCategory(c)}>{c==='همه'?'همهٔ انتخاب‌ها':c}</button>)}</div><div className="product-grid">{filtered.map(p=><ProductCard key={p.id} product={p} onOpen={setPreview}/>)}</div>{filtered.length===0&&<div className="empty-state"><h3>در این دسته نمونه‌ای نداریم</h3><button className="text-link" onClick={()=>setCategory('همه')}>نمایش همهٔ انتخاب‌ها</button></div>}<div className="section-footnote"><span>محصولات و قیمت‌ها کاملاً نمایشی‌اند · کارت تحریری انار صرفاً نمونهٔ چیدمان است</span><Link to="/design-system">سه پیشنهاد برای انتخاب شما<ChevronLeft size={15}/></Link></div></section>
+ <section id="store-story" className="story-section"><div className="story-image"><img src={heroImage} alt="ظرافت گردنبند و زیورآلات انار" loading="lazy" width="1152" height="1440"/><span>زیباییِ بی‌تکلف.</span></div><div className="story-copy"><span className="eyebrow">یک قطعه طلا، هزار داستان</span><h2>درخششِ شما،<br/>امضای شماست.</h2><p>بعضی چیزها فراتر از زمان‌اند. مثل یک لحظهٔ عزیز،<br className="desktop-only"/> یک یادگاری کوچک، یا زیوری که هر روز همراه شماست.<br/>در انار، زیبایی را در همین جزئیات می‌بینیم.</p><a className="text-link" href="#new-arrivals">انتخابی برای هر روز<ArrowUpLeft size={20}/></a><span className="story-decoration">✳</span></div></section>
+ <section className="trust-strip"><div><ShieldCheck/><span><strong>شفافیت در هر انتخاب</strong><small>نمایش وزن، نوع طلا و قیمت نهایی</small></span></div><div><PackageCheck/><span><strong>هر قطعه، یک انتخاب خاص</strong><small>زیورآلات منحصربه‌فرد، بدون تعداد تکراری</small></span></div><div><MapPin/><span><strong>دیدار یا تحویل در مشهد</strong><small>جزئیات خدمت، در انتظار تأیید فروشگاه</small></span></div></section>
+ <section className="review-invitation section" id="rate-explanation"><div><span className="eyebrow">با توجه به هر جزئیات</span><h2>قدم بعدی را با شما برمی‌داریم.</h2><p>سه نگاه به کارت محصول، یک هویت مشترک. طراحی دلخواهتان را بررسی کنید.<br/>نرخ طلا، موجودی و مبالغ این نسخه به هیچ سرویس واقعی متصل نیستند.</p></div><Link className="button-primary" to="/design-system">ورود به آزمایشگاه طراحی<ArrowUpLeft size={21}/></Link></section>
+ <ProductPreview product={preview} onClose={()=>setPreview(null)}/></main>
 }

@@ -28,3 +28,9 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+## Prototype architecture
+- Keep this TanStack Start app a portable frontend prototype; it does not replace the owner's external Next.js/NestJS production repository.
+- Place typed mock contracts/adapters in src/features/catalog and reusable storefront/review components in src/components/anar; screens consume view models rather than production DTO assumptions.
+- No server functions or infrastructure connections for this prototype; prices and inventory are labeled mock presentations, never client-authoritative commerce.
+- Keep Anar styling in semantic CSS tokens and isolate routing in route modules so components can move to apps/web later.
