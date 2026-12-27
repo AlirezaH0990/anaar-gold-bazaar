@@ -4,6 +4,7 @@ import {
   Link,
   createRootRouteWithContext,
   useRouter,
+  useRouterState,
   HeadContent,
   Scripts,
   type ErrorComponentProps,
@@ -124,11 +125,11 @@ function RootShell({ children }: { children: ReactNode }) {
 
 function RootComponent() {
   const { queryClient } = Route.useRouteContext();
+  const pathname = useRouterState({ select: (state) => state.location.pathname });
 
   return (
     <QueryClientProvider client={queryClient}>
-      {/* Required: nested routes render here. Removing <StoreProvider><StoreShell><Outlet /></StoreShell></StoreProvider> breaks all child routes. */}
-      <StoreProvider><StoreShell><Outlet /></StoreShell></StoreProvider>
+      <StoreProvider>{pathname.startsWith("/admin") ? <Outlet /> : <StoreShell><Outlet /></StoreShell>}</StoreProvider>
     </QueryClientProvider>
   );
 }
