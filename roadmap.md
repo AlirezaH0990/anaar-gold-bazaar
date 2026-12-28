@@ -1,3 +1,8 @@
+# Current repair
+- [x] Correct conflicting product/category route filenames and regenerate the route tree automatically.
+- [x] Remove navigation to unfinished screens without presenting them as completed features.
+- [x] Verify typecheck, routing tests, and homepage-to-product/category navigation in the browser.
+
 # Current review scope
 - [ ] Visual foundation: Persian tokens/fonts, responsive homepage, minimal header and editorial imagery.
 - [ ] Interactive category drawer, search overlay, mobile navigation proposal.

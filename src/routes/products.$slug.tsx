@@ -5,7 +5,7 @@ import {Dialog,DialogContent,DialogTitle} from '@/components/ui/dialog';
 import {mockProducts,formatToman,statusLabels} from '@/features/catalog/mock';
 import {useStore} from '@/components/anar/store-context';
 import {demoHead} from '@/lib/demo-head';
-export const Route=createFileRoute('/products/')({
+export const Route=createFileRoute('/products/$slug')({
  loader:({params})=>{const product=mockProducts.find(p=>p.slug===params.slug);if(!product)throw notFound();return product},
  head:({loaderData})=>demoHead(loaderData?`${loaderData.name} | انار`:'محصول | انار','جزئیات، گالری و وضعیت نمایشی یک قطعهٔ خیالی از مجموعهٔ انار.'),
  component:ProductDetail,

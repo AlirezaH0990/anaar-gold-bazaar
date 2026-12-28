@@ -14,4 +14,15 @@ describe("App routing", () => {
 
     expect(matches.at(-1)?.routeId).not.toBe(rootRouteId);
   });
+
+  it.each([
+    ["/products", "/products/"],
+    ["/products/gold-wave-ring", "/products/$slug"],
+    ["/categories/انگشتر", "/categories/$slug"],
+  ])("matches %s to its own page", (path, routeId) => {
+    const router = createRouter({ routeTree, context: { queryClient: new QueryClient() } });
+    const match = router.matchRoutes(path).at(-1);
+    expect(match?.routeId).toBe(routeId);
+    if (routeId.includes("$slug")) expect(match?.params).toHaveProperty("slug");
+  });
 });
