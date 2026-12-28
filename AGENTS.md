@@ -34,3 +34,5 @@ use the editor.
 - Place typed mock contracts/adapters in src/features/catalog and reusable storefront/review components in src/components/anar; screens consume view models rather than production DTO assumptions.
 - No server functions or infrastructure connections for this prototype; prices and inventory are labeled mock presentations, never client-authoritative commerce.
 - Keep Anar styling in semantic CSS tokens and isolate routing in route modules so components can move to apps/web later.
+
+- Shared UI motion lives in src/components/anar/motion.tsx: use its spring/stagger/reveal primitives and respect reduced motion; keep page-specific animation styling in semantic CSS tokens.
